@@ -4,8 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 import uuid
 from app.models import Habit, Page
-from datetime import datetime
-from zoneinfo import ZoneInfo
+
 from app.service.page import PageService
 from app.schemas import HabitCreate, HabitUpdate
 
