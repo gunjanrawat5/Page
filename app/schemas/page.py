@@ -1,17 +1,13 @@
 import uuid
 from datetime import datetime,date
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, computed_field, field_validator
+from calendar import monthrange
 
 class PageCreate(BaseModel):
-    title:str
     month:date
-
-class PageUpdate(BaseModel):
-    title:str
 
 class PageResponse(BaseModel):
     id:uuid.UUID
-    title:str
     month:date
     days:int
     created_at:datetime

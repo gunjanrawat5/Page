@@ -1,6 +1,6 @@
 import uuid
 from typing import TYPE_CHECKING
-from sqlalchemy import Integer,String,Boolean,DateTime,func, ForeignKey,Date,CheckConstraint
+from sqlalchemy import Integer,Boolean,DateTime,func, ForeignKey,Date,CheckConstraint,UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.base import Base
 from sqlalchemy.dialects.postgresql import UUID 
@@ -14,6 +14,9 @@ if TYPE_CHECKING:
 
 class Page(Base):
     __tablename__ = "page"
+    __table_args__ = (
+        UniqueConstraint("user_id", "month", name="uq_page_user_month"),
+    )
     id:Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
         primary_key=True,
@@ -24,10 +27,6 @@ class Page(Base):
         ForeignKey("users.id",ondelete="CASCADE"),
         nullable=False,
         index=True
-    )
-    title:Mapped[str] = mapped_column(
-        String(10),
-        nullable=False
     )
     month:Mapped[date] = mapped_column(
         Date,
