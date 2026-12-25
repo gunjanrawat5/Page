@@ -7,8 +7,14 @@ class PageCreate(BaseModel):
     month:date
 
 class PageResponse(BaseModel):
-    id:uuid.UUID
-    month:date
-    days:int
-    created_at:datetime
-    updated_at:datetime
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    month: date
+    created_at: datetime
+    updated_at: datetime
+
+    @computed_field
+    @property
+    def days(self) -> int:
+        return monthrange(self.month.year, self.month.month)[1]
