@@ -4,6 +4,7 @@ from pydantic import BaseModel, Field
 
 class CellEntryUpsert(BaseModel):
     marked:bool
+    day:date
 
 class CellEntryResponse(BaseModel):
     id:uuid.UUID
