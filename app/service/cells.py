@@ -4,7 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 import uuid
 from datetime import date
-from app.models import Habit, Page,Cell
+from app.models import Cell
 from app.service.habit import HabitService
 from app.schemas import CellEntryUpsert
 
