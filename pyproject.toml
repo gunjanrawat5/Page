@@ -10,4 +10,6 @@ dependencies = [
     "psycopg[binary]>=3.2",
     "pydantic-settings>=2.16.4",
     "pydantic[email]>=2.14.4",
+    "pyjwt>=2.15.1",
+    "pwdlib[argon2]>=0.4.2",
 ]

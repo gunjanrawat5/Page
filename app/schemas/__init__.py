@@ -4,7 +4,7 @@ from app.schemas.page import PageCreate,PageResponse
 from app.schemas.user import UserCreate,UserResponse,UserUpdate
 from app.schemas.dots import DotEntryUpsert,DotEntryResponse
 from app.schemas.cell import CellEntryResponse,CellEntryUpsert
-
+from app.schemas.auth import TokenResponse,LoginRequest
 __all__ = [
     "HabitCreate",
     "HabitResponse",
@@ -21,5 +21,9 @@ __all__ = [
     "DotEntryResponse",
     "CellEntryResponse",
     "CellEntryUpsert",
+    "TokenResponse",
+    "LoginRequest"
 ]
+
+
 

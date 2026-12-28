@@ -5,8 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 import uuid
 from app.schemas import UserCreate,UserUpdate
 from app.models import User
-from datetime import datetime
-from zoneinfo import ZoneInfo
+from app.core.security import hash_password
 
 class UserService:
     def __init__(self,db:AsyncSession) -> None:
@@ -20,10 +19,12 @@ class UserService:
 
     async def get_user_by_email(self,email:str) -> User | None:
 
-        user = await self.db.get(User,email)
-        if user is None:
+        stmt = select(User).where(User.email == email)
+        result = await self.db.execute(stmt)
+
+        if result is None:
             return None
-        return user
+        return result.scalar_one_or_none()
     
     async def create_user(self,password_hash:str,data:UserCreate) -> User:
         existing_user = await self.get_user_by_email(data.email)
@@ -33,7 +34,7 @@ class UserService:
             name = data.name,
             email = data.email,
             timezone = data.timezone,
-            password_hash = data.password
+            password_hash = hash_password(data.password)
         )
         self.db.add(user)
         await self.db.commit()
@@ -57,7 +58,7 @@ class UserService:
         if data.email is not None:
             user.email = data.email
         if data.password is not None:
-            user.password_hash = data.password
+            user.password_hash = hash_password(data.password)
         if data.timezone is not None:
             user.timezone = data.timezone
 
