@@ -26,7 +26,7 @@ class UserService:
             return None
         return result.scalar_one_or_none()
     
-    async def create_user(self,password_hash:str,data:UserCreate) -> User:
+    async def create_user(self,data:UserCreate) -> User:
         existing_user = await self.get_user_by_email(data.email)
         if existing_user is not None:
             raise ValueError("User already exists")
