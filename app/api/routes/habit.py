@@ -12,6 +12,7 @@ async def create_habit(page_id:uuid.UUID,data:HabitCreate,user_id:CurrentUserId,
     habit = await habits.create_habit(user_id,page_id,data)
     if habit is None:
         raise HTTPException(404,"Page not found")
+    return habit
 
 
 @router.get("",response_model=list[HabitResponse])
