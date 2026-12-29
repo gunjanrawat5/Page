@@ -1,7 +1,7 @@
 import uuid
 from typing import TYPE_CHECKING
 from datetime import datetime, date
-from sqlalchemy import Integer,String,UUID,DateTime,ForeignKey,func, Date
+from sqlalchemy import Integer,String,UUID,DateTime,ForeignKey,func, Date, UniqueConstraint
 from sqlalchemy.orm import Mapped,mapped_column,relationship
 from app.db.base import Base
 
@@ -11,6 +11,9 @@ if TYPE_CHECKING:
 
 class Dots(Base):
     __tablename__ = "dot"
+    __table_args__ = (
+        UniqueConstraint("metric_id", "day", name="uq_dot_metric_day"),
+    )
     id:Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
         primary_key=True,

@@ -1,6 +1,7 @@
 from fastapi import Depends
 from app.db.session import get_async_session
-from sqlalchemy import select
+from sqlalchemy import func, select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 import uuid
 from datetime import date
@@ -16,13 +17,20 @@ class DotService:
         metric = await MetricService(self.db).get_metric(user_id,page_id,metric_id)
         if metric is None:
             return None
-        dot = Dots(
-            value = data.value,
-            day = data.day
+        statement = insert(Dots).values(
+            metric_id=metric.id,
+            day=data.day,
+            value=data.value,
         )
-        self.db.add(dot)
+        statement = statement.on_conflict_do_update(
+            constraint="uq_dot_metric_day",
+            set_={"value": statement.excluded.value, "updated_at": func.now()},
+        ).returning(Dots)
+        result = await self.db.execute(
+            statement, execution_options={"populate_existing": True}
+        )
+        dot = result.scalar_one()
         await self.db.commit()
-        await self.db.refresh(dot)
         return dot
 
     async def get_dot(self,user_id:uuid.UUID,metric_id:uuid.UUID, page_id:uuid.UUID, day:date) -> Dots | None:
