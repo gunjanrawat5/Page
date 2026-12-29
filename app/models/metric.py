@@ -1,7 +1,7 @@
 import uuid
 from typing import TYPE_CHECKING
 from datetime import datetime
-from sqlalchemy import Integer,String,UUID,DateTime,ForeignKey,func,CheckConstraint
+from sqlalchemy import Integer,String,UUID,DateTime,ForeignKey,func,CheckConstraint,UniqueConstraint
 from sqlalchemy.orm import Mapped,mapped_column,relationship
 from app.db.base import Base
 
@@ -13,6 +13,7 @@ if TYPE_CHECKING:
 class Metric(Base):
     __tablename__ = "metric"
     __table_args__ = (
+        UniqueConstraint("page_id", name="uq_metric_page"),
         CheckConstraint("min_value <= max_value", name="ck_metric_value_range"),
     )
     id:Mapped[uuid.UUID] = mapped_column(
@@ -62,7 +63,7 @@ class Metric(Base):
         onupdate=func.now(),
         nullable=False
     )
-    page:Mapped["Page"] = relationship(back_populates="metrics")
+    page:Mapped["Page"] = relationship(back_populates="metric")
     dots:Mapped[list["Dots"]] = relationship(
         back_populates="metric",
         cascade="all, delete-orphan",

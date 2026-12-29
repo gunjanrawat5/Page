@@ -45,7 +45,7 @@ class Page(Base):
         nullable=False
     )
     user:Mapped["User"] = relationship(back_populates="pages")
-    metrics:Mapped[list["Metric"]] = relationship(
+    metric: Mapped["Metric | None"] = relationship(
         back_populates="page",
         cascade="all, delete-orphan",
         passive_deletes=True

@@ -38,13 +38,16 @@ class MetricService:
         result = await self.db.execute(stmt)
         return result.scalar_one_or_none()
 
-    async def get_metric_by_page(self,user_id:uuid.UUID,page_id:uuid.UUID)-> list[Metric] | None:
-        page = await PageService(self.db).get_page(user_id,page_id)
-        if page is None:
-            return None
-        stmt = select(Metric).where(Metric.page_id == Page.id).order_by(Metric.position)
+    async def get_metric_by_page(
+        self, user_id: uuid.UUID, page_id: uuid.UUID
+    ) -> Metric | None:
+        stmt = (
+            select(Metric)
+            .join(Metric.page)
+            .where(Metric.page_id == page_id, Page.user_id == user_id)
+        )
         result = await self.db.execute(stmt)
-        return list(result.scalars().all())
+        return result.scalar_one_or_none()
 
     async def update_metric(self,user_id:uuid.UUID,page_id:uuid.UUID,metric_id:uuid.UUID,
     data:MetricUpdate)-> Metric | None:
