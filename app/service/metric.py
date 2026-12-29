@@ -13,7 +13,7 @@ class MetricService:
         self.db = db
 
     async def create_metric(self,user_id:uuid.UUID,page_id:uuid.UUID,data:MetricCreate)->Metric | None:
-        page = PageService(self.db).get_page(user_id,page_id)
+        page = await PageService(self.db).get_page(user_id,page_id)
         if page is None:
             return None
         metric = Metric(
@@ -22,7 +22,8 @@ class MetricService:
             max_value = data.max_value, 
             step = data.step,
             unit = data.unit,
-            position = data.position
+            position = data.position,
+            page_id = page.id
         )
         self.db.add(metric)
         await self.db.commit()
@@ -30,7 +31,7 @@ class MetricService:
         return metric
 
     async def get_metric(self, user_id:uuid.UUID,page_id:uuid.UUID, metric_id:uuid.UUID) -> Metric | None:
-        page = PageService(self.db).get_page(user_id,page_id)
+        page = await PageService(self.db).get_page(user_id,page_id)
         if page is None:
             return None
         stmt = select(Metric).join(Metric.page).where(Metric.id == metric_id, Metric.page_id == page_id, Page.user_id == user_id)
@@ -38,10 +39,10 @@ class MetricService:
         return result.scalar_one_or_none()
 
     async def get_metric_by_page(self,user_id:uuid.UUID,page_id:uuid.UUID)-> list[Metric] | None:
-        page = PageService(self.db).get_page(user_id,page_id)
+        page = await PageService(self.db).get_page(user_id,page_id)
         if page is None:
             return None
-        stmt = select(Metric).where(Metric.page_id == Page.id)
+        stmt = select(Metric).where(Metric.page_id == Page.id).order_by(Metric.position)
         result = await self.db.execute(stmt)
         return list(result.scalars().all())
 
